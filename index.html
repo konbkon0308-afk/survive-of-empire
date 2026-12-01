@@ -7,148 +7,155 @@
 <link rel="icon" href="data:," />
 <title>Survive of Empire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet" />
+<script>function __loadPeerFallback(){ if(window.Peer) return; var s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"; document.head.appendChild(s); }</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="__loadPeerFallback()"></script>
 <style>
   :root{
-    --ink:#0d1520; --panel:#16222f; --panel2:#1d2d3f; --line:#33506e;
-    --cream:#fff6dd; --cream2:#f3e5bd; --txt:#eaf3ff; --sub:#9db8d2;
-    --lime:#8bd450; --lime-d:#5da332; --sky:#4fc3f7; --coral:#ff6b5e; --gold:#ffc93c; --pink:#ff8fb2;
+    --ink:#04060e; --panel:#0a0f22; --panel2:#0e1730; --line:#1d4a73;
+    --neon:#00f0ff; --mag:#ff2bd6; --cream:#eafcff; --txt:#e6f6ff; --sub:#8fb4d8;
+    --lime:#00f0ff; --lime-d:#0077b6; --sky:#00c8ff; --coral:#ff2d55; --gold:#ffe600; --pink:#ff5ce1;
     --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:#22303f;
-    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif; color:var(--txt);
+  html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:#04060e;
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif; color:var(--txt);
     touch-action:none; overscroll-behavior:none; }
   button{ font-family:inherit; min-height:48px; cursor:pointer; }
   #wrap{ position:fixed; inset:0; }
   #cv{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-
-  /* ===== version banner (always visible) ===== */
   #verBanner{ position:fixed; top:calc(var(--sat) + 6px); right:8px; z-index:90;
-    background:rgba(10,18,28,.82); border:1.5px solid var(--gold); color:var(--gold);
-    font-weight:800; font-size:12px; padding:4px 10px; border-radius:999px; pointer-events:none; }
-
-  /* ===== HUD ===== */
+    background:rgba(2,8,18,.88); border:1.5px solid var(--neon); color:var(--neon);
+    font-family:"Orbitron","Zen Kaku Gothic New",sans-serif;
+    font-weight:800; font-size:12px; letter-spacing:1px; padding:4px 10px;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+    text-shadow:0 0 8px rgba(0,240,255,.8); pointer-events:none; }
   #hud{ position:absolute; inset:0; pointer-events:none; z-index:20; display:none; }
   #hudTop{ position:absolute; top:calc(var(--sat) + 6px); left:8px; right:8px; }
   #xpWrap{ display:flex; align-items:center; gap:8px; }
-  #lvBadge{ flex:0 0 auto; width:42px; height:42px; border-radius:50%; background:var(--panel);
-    border:2.5px solid var(--gold); color:#fff; font-weight:900; font-size:19px;
-    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(0,0,0,.4); }
-  #xpBarOuter{ flex:1; height:20px; background:rgba(8,14,22,.75); border:2px solid #0a121c; border-radius:7px; overflow:hidden; position:relative; }
-  #xpBar{ height:100%; width:0%; background:linear-gradient(180deg,#b6f26d,#6fbf3a); transition:width .15s; }
+  #lvBadge{ flex:0 0 auto; width:42px; height:42px; border-radius:6px; background:#0a1428;
+    border:2px solid var(--neon); color:#fff; font-family:"Orbitron",sans-serif; font-weight:900; font-size:19px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 0 12px rgba(0,240,255,.55); text-shadow:0 0 8px rgba(0,240,255,.9); }
+  #xpBarOuter{ flex:1; height:20px; background:rgba(4,8,18,.85); border:1.5px solid rgba(0,240,255,.5); border-radius:3px; overflow:hidden; position:relative; }
+  #xpBar{ height:100%; width:0%; background:linear-gradient(90deg,#00f0ff,#7b5cff,#ff2bd6); box-shadow:0 0 10px rgba(0,240,255,.6); transition:width .15s; }
   #xpTxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.8); }
+    font-family:"Orbitron",sans-serif; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.9); }
   #hudMid{ display:flex; align-items:flex-start; gap:8px; margin-top:6px; }
-  #timerBox{ background:rgba(8,14,22,.72); border-radius:10px; padding:3px 12px; font-weight:900; font-size:22px; letter-spacing:1px; }
-  #killBox{ background:rgba(8,14,22,.72); border-radius:10px; padding:6px 10px; font-weight:800; font-size:14px; }
+  #timerBox{ background:rgba(4,10,22,.82); border:1px solid rgba(0,240,255,.4); border-radius:4px; padding:3px 12px;
+    font-family:"Orbitron",sans-serif; font-weight:900; font-size:22px; letter-spacing:2px; color:var(--neon); text-shadow:0 0 10px rgba(0,240,255,.7); }
+  #killBox{ background:rgba(4,10,22,.82); border:1px solid rgba(255,43,214,.4); border-radius:4px; padding:6px 10px; font-weight:900; font-size:14px; }
   #bossWrap{ flex:1; display:none; padding-top:2px; }
-  #bossName{ font-size:12px; font-weight:900; color:#ffb3ab; text-shadow:0 1px 3px #000; text-align:center; }
-  #bossBarOuter{ height:12px; background:rgba(8,14,22,.8); border:1.5px solid #571f1a; border-radius:6px; overflow:hidden; }
-  #bossBar{ height:100%; width:100%; background:linear-gradient(180deg,#ff9d8a,#e23c2e); }
+  #bossName{ font-size:12px; font-weight:900; color:#ff8ad4; text-shadow:0 0 8px rgba(255,43,214,.8),0 1px 3px #000; text-align:center; }
+  #bossBarOuter{ height:12px; background:rgba(4,8,18,.85); border:1.5px solid #7a1030; border-radius:3px; overflow:hidden; }
+  #bossBar{ height:100%; width:100%; background:linear-gradient(90deg,#ff1744,#ff2bd6); box-shadow:0 0 10px rgba(255,43,214,.6); }
   .hudBtns{ margin-left:auto; display:flex; gap:6px; pointer-events:auto; }
-  .iconBtn{ width:44px; height:44px; min-height:44px; border-radius:12px; border:2px solid var(--line);
-    background:rgba(13,22,33,.85); color:#fff; font-size:19px; display:flex; align-items:center; justify-content:center; padding:0; }
+  .iconBtn{ width:44px; height:44px; min-height:44px; border-radius:6px; border:1.5px solid rgba(0,240,255,.55);
+    background:rgba(6,12,26,.88); color:#fff; font-size:19px; display:flex; align-items:center; justify-content:center; padding:0;
+    box-shadow:0 0 8px rgba(0,240,255,.25); }
   #hpCol{ position:absolute; left:8px; bottom:calc(var(--sab) + 8px); display:flex; flex-direction:column; gap:5px; max-width:46vw; }
-  .pHp{ background:rgba(8,14,22,.72); border-radius:9px; padding:4px 8px 6px; min-width:150px; }
-  .pHp .nm{ font-size:11px; font-weight:800; display:flex; justify-content:space-between; gap:8px; }
-  .hpOuter{ height:11px; background:#0a121c; border-radius:5px; overflow:hidden; margin-top:2px; }
-  .hpFill{ height:100%; background:linear-gradient(180deg,#ff9d8a,#e23c2e); transition:width .12s; }
-  .hpFill.ally{ background:linear-gradient(180deg,#8ad0ff,#2e7fe2); }
+  .pHp{ background:rgba(4,10,22,.8); border:1px solid rgba(0,240,255,.28); border-radius:4px; padding:4px 8px 6px; min-width:150px; }
+  .pHp .nm{ font-size:11px; font-weight:900; display:flex; justify-content:space-between; gap:8px; }
+  .hpOuter{ height:11px; background:#050a16; border-radius:2px; overflow:hidden; margin-top:2px; }
+  .hpFill{ height:100%; background:linear-gradient(90deg,#ff2d78,#ff1744); box-shadow:0 0 8px rgba(255,45,120,.7); transition:width .12s; }
+  .hpFill.ally{ background:linear-gradient(90deg,#00f0ff,#2979ff); box-shadow:0 0 8px rgba(0,240,255,.7); }
   #buildCol{ position:absolute; right:8px; bottom:calc(var(--sab) + 8px); display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
   .bRow{ display:flex; gap:4px; }
-  .bIco{ width:34px; height:34px; border-radius:9px; background:rgba(10,18,28,.78); border:1.5px solid var(--line);
+  .bIco{ width:34px; height:34px; border-radius:4px; background:rgba(6,12,26,.85); border:1.5px solid #24507e;
     display:flex; align-items:center; justify-content:center; font-size:18px; position:relative; }
-  .bIco .blv{ position:absolute; right:-3px; bottom:-4px; background:var(--gold); color:#402c00; font-size:9px; font-weight:900;
-    border-radius:6px; padding:0 4px; line-height:1.5; }
-  .bIco.evo{ border-color:var(--gold); box-shadow:0 0 8px rgba(255,201,60,.7); }
+  .bIco .blv{ position:absolute; right:-3px; bottom:-4px; background:var(--gold); color:#221a00; font-family:"Orbitron",sans-serif; font-size:9px; font-weight:900;
+    border-radius:3px; padding:0 4px; line-height:1.5; }
+  .bIco.evo{ border-color:var(--gold); box-shadow:0 0 10px rgba(255,230,0,.8); }
   #eventBanner{ position:absolute; top:22%; left:0; right:0; text-align:center; font-size:clamp(22px,6vw,38px); font-weight:900;
-    color:#fff; text-shadow:0 0 12px rgba(255,120,60,.9),0 3px 0 rgba(0,0,0,.55); opacity:0; transition:opacity .25s; pointer-events:none; }
-  #dmgFlash{ position:absolute; inset:0; background:radial-gradient(ellipse at center, transparent 55%, rgba(255,30,20,.45) 100%); opacity:0; pointer-events:none; }
-
-  /* ===== virtual stick ===== */
-  #stickBase{ position:absolute; width:118px; height:118px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4);
-    background:rgba(255,255,255,.08); display:none; z-index:15; pointer-events:none; }
-  #stickKnob{ position:absolute; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.75);
-    border:2px solid rgba(20,30,45,.35); display:none; z-index:15; pointer-events:none; }
-
-  /* ===== screens ===== */
+    color:#fff; text-shadow:0 0 14px rgba(255,43,214,.95),0 0 34px rgba(0,240,255,.65),0 3px 0 rgba(0,0,0,.6); opacity:0; transition:opacity .25s; pointer-events:none; }
+  #dmgFlash{ position:absolute; inset:0; background:radial-gradient(ellipse at center, transparent 55%, rgba(255,20,80,.5) 100%); opacity:0; pointer-events:none; }
+  #stickBase{ position:absolute; width:118px; height:118px; border-radius:50%; border:2.5px solid rgba(0,240,255,.65);
+    background:rgba(0,240,255,.06); box-shadow:0 0 18px rgba(0,240,255,.35), inset 0 0 18px rgba(0,240,255,.15); display:none; z-index:15; pointer-events:none; }
+  #stickKnob{ position:absolute; width:52px; height:52px; border-radius:50%; background:rgba(0,240,255,.5);
+    border:2px solid rgba(230,255,255,.8); box-shadow:0 0 14px rgba(0,240,255,.7); display:none; z-index:15; pointer-events:none; }
   .screen{ position:absolute; inset:0; z-index:40; display:none; flex-direction:column; align-items:center;
     overflow-y:auto; padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 20px); }
   .screen.on{ display:flex; }
-  #titleScreen{ background:linear-gradient(180deg,#1b2836 0%,#27394e 55%,#31465e 100%); justify-content:flex-start; }
+  #titleScreen{ justify-content:flex-start;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,240,255,.05) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(255,43,214,.05) 0 1px, transparent 1px 44px),
+      linear-gradient(180deg,#04060e 0%,#0a1030 55%,#1c0733 100%); }
   .logoWrap{ text-align:center; margin-top:4vh; }
-  .logoSub{ color:var(--gold); font-weight:900; letter-spacing:6px; font-size:13px; }
-  .logo{ font-size:clamp(40px,11.5vw,74px); font-weight:900; line-height:1.02; color:var(--cream);
+  .logoSub{ color:var(--neon); font-family:"Orbitron",sans-serif; font-weight:900; letter-spacing:10px; font-size:14px; text-shadow:0 0 12px rgba(0,240,255,.9); }
+  .logo{ font-family:"Orbitron","Zen Kaku Gothic New",sans-serif; font-size:clamp(38px,11vw,72px); font-weight:900; line-height:1.04; color:#fff;
     letter-spacing:1px; margin:6px 0 2px;
-    text-shadow:0 2px 0 #7a4d12, 0 4px 0 #5d3a0c, 0 6px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.6); }
-  .logo .emp{ color:var(--gold); text-shadow:0 2px 0 #7a4d12, 0 4px 0 #5d3a0c, 0 6px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.6); }
-  .logoJp{ color:var(--sub); font-weight:800; font-size:14px; letter-spacing:3px; }
-  .panel{ background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:16px; width:min(94vw,430px);
-    box-shadow:0 10px 30px rgba(0,0,0,.45); }
-  .panel h3{ margin:0 0 10px; font-size:16px; color:var(--gold); }
-  .btn{ display:block; width:100%; border:none; border-radius:14px; padding:13px 16px; font-size:18px; font-weight:900;
-    color:#12240a; background:linear-gradient(180deg,#a5e873,#74c53e); box-shadow:0 4px 0 var(--lime-d),0 8px 16px rgba(0,0,0,.35); }
-  .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--lime-d); }
-  .btn.blue{ background:linear-gradient(180deg,#8ad0ff,#3f9be0); box-shadow:0 4px 0 #256aa3,0 8px 16px rgba(0,0,0,.35); color:#0a2036; }
-  .btn.blue:active{ box-shadow:0 1px 0 #256aa3; }
-  .btn.ghost{ background:var(--panel2); color:var(--txt); box-shadow:0 4px 0 #0c1622; border:2px solid var(--line); }
-  .btn.ghost:active{ box-shadow:0 1px 0 #0c1622; }
+    text-shadow:0 0 8px rgba(0,240,255,.85), 0 0 26px rgba(0,240,255,.5), 4px 4px 0 rgba(255,43,214,.5); }
+  .logo .emp{ color:var(--mag); text-shadow:0 0 8px rgba(255,43,214,.9), 0 0 26px rgba(255,43,214,.55), 4px 4px 0 rgba(0,240,255,.4); }
+  .logoJp{ color:var(--sub); font-weight:900; font-size:14px; letter-spacing:4px; }
+  .panel{ background:rgba(8,13,30,.94); border:1.5px solid #1e4a73; padding:16px; width:min(94vw,430px);
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+    box-shadow:0 0 24px rgba(0,110,255,.18); }
+  .panel h3{ margin:0 0 10px; font-size:16px; font-weight:900; color:var(--neon); letter-spacing:2px; text-shadow:0 0 8px rgba(0,240,255,.5); }
+  .btn{ display:block; width:100%; border:none; padding:13px 16px; font-size:18px; font-weight:900; letter-spacing:1px;
+    color:#00131a; background:linear-gradient(90deg,#00f0ff,#00b0ff);
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    filter:drop-shadow(0 0 9px rgba(0,240,255,.45)); }
+  .btn:active{ transform:translateY(2px); filter:drop-shadow(0 0 3px rgba(0,240,255,.4)); }
+  .btn.blue{ background:linear-gradient(90deg,#ff2bd6,#b537f2); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5); filter:drop-shadow(0 0 9px rgba(255,43,214,.45)); }
+  .btn.blue:active{ filter:drop-shadow(0 0 3px rgba(255,43,214,.4)); }
+  .btn.ghost{ background:#0a1226; color:var(--neon); border:1.5px solid #2b6ea6; filter:none; }
   .btn.small{ font-size:15px; padding:10px 12px; }
   .btnRow{ display:flex; gap:10px; } .btnRow .btn{ flex:1; }
   .swatches{ display:flex; gap:9px; flex-wrap:wrap; }
-  .sw{ width:40px; height:40px; min-height:40px; border-radius:50%; border:3px solid rgba(255,255,255,.25); padding:0; }
-  .sw.sel{ border-color:#fff; box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(255,201,60,.8); transform:scale(1.12); }
+  .sw{ width:40px; height:40px; min-height:40px; border-radius:6px; border:3px solid rgba(255,255,255,.22); padding:0; }
+  .sw.sel{ border-color:#fff; box-shadow:0 0 0 2px var(--neon),0 0 16px rgba(0,240,255,.85); transform:scale(1.12); }
   .recGrid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; }
-  .recCell{ background:var(--panel2); border-radius:12px; padding:8px 4px; }
-  .recCell .v{ font-size:19px; font-weight:900; color:#fff; }
+  .recCell{ background:var(--panel2); border:1px solid var(--line); border-radius:4px; padding:8px 4px; }
+  .recCell .v{ font-family:"Orbitron",sans-serif; font-size:19px; font-weight:900; color:#fff; }
   .recCell .k{ font-size:11px; color:var(--sub); font-weight:700; }
   .note{ font-size:12.5px; color:var(--sub); line-height:1.65; }
   .howtoList{ font-size:14px; line-height:1.9; color:var(--txt); padding-left:20px; margin:6px 0; }
-  .codeBig{ font-size:40px; font-weight:900; letter-spacing:10px; text-align:center; color:var(--gold);
-    background:var(--panel2); border-radius:14px; padding:10px 0 10px 10px; }
-  input.codeIn{ width:100%; font-family:inherit; font-size:26px; font-weight:900; letter-spacing:8px; text-transform:uppercase;
-    text-align:center; background:var(--panel2); border:2px solid var(--line); border-radius:12px; color:#fff; padding:10px; min-height:56px; }
-  #netLog{ background:#0a121c; border-radius:10px; padding:8px 10px; font-size:11.5px; line-height:1.7; color:#8fd48a;
+  .codeBig{ font-family:"Orbitron",sans-serif; font-size:40px; font-weight:900; letter-spacing:10px; text-align:center; color:var(--gold);
+    background:#070d1f; border:1.5px solid rgba(255,230,0,.6); padding:10px 0 10px 10px; text-shadow:0 0 14px rgba(255,230,0,.7);
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); }
+  input.codeIn{ width:100%; font-family:"Orbitron",sans-serif; font-size:26px; font-weight:900; letter-spacing:8px; text-transform:uppercase;
+    text-align:center; background:#070d1f; border:1.5px solid var(--neon); border-radius:4px; color:#fff; padding:10px; min-height:56px; }
+  #netLog{ background:#02070c; border:1px solid #123; border-radius:4px; padding:8px 10px; font-size:11.5px; line-height:1.7; color:#4dffb8;
     height:104px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
-  .statusLine{ font-weight:800; font-size:14.5px; min-height:22px; }
-
-  /* ===== level up ===== */
-  #levelScreen{ background:rgba(6,10,16,.72); justify-content:center; z-index:50; }
-  #levelTitle{ font-size:clamp(30px,8vw,44px); font-weight:900; color:var(--gold); letter-spacing:2px;
-    text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 24px rgba(255,201,60,.45); margin-bottom:14px; text-align:center; }
+  .statusLine{ font-weight:900; font-size:14.5px; min-height:22px; color:var(--cream); }
+  #levelScreen{ background:rgba(3,5,12,.82); justify-content:center; z-index:50; }
+  #levelTitle{ font-family:"Orbitron","Zen Kaku Gothic New",sans-serif; font-size:clamp(30px,8vw,44px); font-weight:900; color:#fff; letter-spacing:3px;
+    text-shadow:0 0 10px rgba(0,240,255,.9),0 0 30px rgba(255,43,214,.6); margin-bottom:14px; text-align:center; }
   #lvCards{ display:flex; flex-direction:column; gap:11px; width:min(94vw,440px); }
-  .lvCard{ display:flex; gap:0; border:none; text-align:left; padding:0; border-radius:16px; overflow:hidden; width:100%;
-    box-shadow:0 6px 0 rgba(0,0,0,.45),0 12px 24px rgba(0,0,0,.4); background:var(--cream); min-height:86px; }
-  .lvCard:active{ transform:translateY(3px); }
+  .lvCard{ display:flex; gap:0; text-align:left; padding:0; overflow:hidden; width:100%;
+    background:#0b1226; border:1.5px solid #24466e; min-height:86px;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    box-shadow:0 0 14px rgba(0,110,255,.25); }
+  .lvCard:active{ transform:translateY(2px); }
   .lvIco{ flex:0 0 74px; display:flex; align-items:center; justify-content:center; font-size:36px; }
   .lvBody{ flex:1; padding:0 0 9px; }
   .lvHead{ font-weight:900; font-size:16.5px; color:#fff; padding:5px 12px; letter-spacing:.5px; display:flex; justify-content:space-between; align-items:center; }
-  .lvHead .tag{ font-size:11px; background:rgba(0,0,0,.28); border-radius:99px; padding:1px 8px; }
-  .lvDesc{ color:#4c3d21; font-size:13.5px; font-weight:700; padding:7px 12px 0; line-height:1.5; }
-  .c-new{ background:#69b93e; } .c-up{ background:#3f9be0; } .c-pas{ background:#9b6dd6; } .c-evo{ background:#e8a812; } .c-heal{ background:#e2604f; }
+  .lvHead .tag{ font-family:"Orbitron",sans-serif; font-size:11px; background:rgba(0,0,0,.4); border-radius:3px; padding:1px 8px; }
+  .lvDesc{ color:#d7ecff; font-size:13.5px; font-weight:700; padding:7px 12px 0; line-height:1.5; }
+  .c-new{ background:#00b368; } .c-up{ background:#0072e5; } .c-pas{ background:#9330e0; } .c-evo{ background:#d99400; } .c-heal{ background:#e01e42; }
   #rerollBtn{ margin-top:13px; width:min(94vw,440px); }
-  #lvWait{ color:#fff; font-weight:800; margin-top:10px; display:none; }
-
-  /* ===== game over / pause / chest toast ===== */
-  #overScreen,#pauseScreen{ background:rgba(6,10,16,.78); justify-content:center; z-index:55; }
-  .overTitle{ font-size:clamp(34px,9vw,52px); font-weight:900; color:#fff; text-shadow:0 4px 0 rgba(0,0,0,.5); text-align:center; }
-  .overTitle.clear{ color:var(--gold); }
+  #lvWait{ color:#fff; font-weight:900; margin-top:10px; display:none; text-shadow:0 0 8px rgba(0,240,255,.7); }
+  #overScreen,#pauseScreen{ background:rgba(3,5,12,.85); justify-content:center; z-index:55; }
+  .overTitle{ font-family:"Orbitron","Zen Kaku Gothic New",sans-serif; font-size:clamp(32px,9vw,50px); font-weight:900; color:#fff;
+    text-shadow:0 0 12px rgba(255,43,214,.8),0 0 30px rgba(0,240,255,.4); text-align:center; letter-spacing:2px; }
+  .overTitle.clear{ color:var(--gold); text-shadow:0 0 14px rgba(255,230,0,.85),0 0 34px rgba(255,170,0,.5); }
   .statGrid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; width:min(94vw,400px); margin:16px 0; }
-  .statCell{ background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
-  .statCell .v{ font-size:24px; font-weight:900; } .statCell .k{ font-size:12px; color:var(--sub); font-weight:700; }
+  .statCell{ background:var(--panel); border:1.5px solid var(--line); border-radius:4px; padding:10px; text-align:center; }
+  .statCell .v{ font-family:"Orbitron",sans-serif; font-size:24px; font-weight:900; } .statCell .k{ font-size:12px; color:var(--sub); font-weight:700; }
   .newRec{ color:var(--gold); font-weight:900; font-size:13px; }
   #chestToast{ position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) scale(.8); z-index:45;
-    background:linear-gradient(180deg,#ffe9a8,#ffc93c); color:#4d3200; font-weight:900; font-size:clamp(17px,4.6vw,23px);
-    border-radius:16px; padding:14px 22px; box-shadow:0 0 34px rgba(255,201,60,.75),0 10px 24px rgba(0,0,0,.5);
+    background:rgba(10,10,24,.94); border:1.5px solid var(--gold); color:#ffec8a; font-weight:900; font-size:clamp(17px,4.6vw,23px);
+    padding:14px 22px; box-shadow:0 0 34px rgba(255,230,0,.5),0 10px 24px rgba(0,0,0,.5);
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
     opacity:0; pointer-events:none; transition:all .22s; text-align:center; max-width:92vw; }
   #chestToast.on{ opacity:1; transform:translate(-50%,-50%) scale(1); }
   #netToast{ position:absolute; left:50%; bottom:calc(var(--sab) + 120px); transform:translateX(-50%); z-index:46;
-    background:rgba(10,18,28,.9); border:1.5px solid var(--coral); color:#ffd9d4; font-weight:800; font-size:13.5px;
-    border-radius:12px; padding:9px 16px; display:none; max-width:92vw; text-align:center; }
-  .kbd{ background:#0a121c; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 7px; font-weight:900; }
+    background:rgba(8,6,20,.94); border:1.5px solid var(--mag); color:#ffd7f6; font-weight:900; font-size:13.5px;
+    border-radius:4px; padding:9px 16px; display:none; max-width:92vw; text-align:center; box-shadow:0 0 16px rgba(255,43,214,.4); }
+  .kbd{ background:#0a1428; border:1.5px solid #2b6ea6; border-bottom-width:3px; border-radius:3px; padding:0 7px; font-weight:900; color:var(--neon); font-family:"Orbitron",sans-serif; }
 </style>
+
 </head>
 <body>
 <div id="wrap">
@@ -168,6 +175,7 @@
         <div class="hudBtns">
           <button class="iconBtn" id="muteBtn" aria-label="サウンド切替">🔊</button>
           <button class="iconBtn" id="pauseBtn" aria-label="ポーズ">⏸</button>
+          <button class="iconBtn" id="menuBtn" aria-label="メニュー・タイトルへもどる">🏠</button>
         </div>
       </div>
     </div>
@@ -264,11 +272,12 @@
     <div id="lvCards"></div>
     <button class="btn blue" id="rerollBtn">🎲 選び直す（残り3）</button>
     <div id="lvWait">相方の選択を待っています…</div>
+    <button class="btn ghost" id="lvQuitBtn" style="margin-top:12px; width:min(94vw,440px);">🏠 タイトルへもどる</button>
   </div>
 
   <!-- PAUSE -->
   <div class="screen" id="pauseScreen">
-    <div class="overTitle">⏸ ポーズ</div>
+    <div class="overTitle" id="pauseTitle">⏸ ポーズ</div>
     <div style="height:14px"></div>
     <div class="panel">
       <button class="btn" id="resumeBtn">▶ つづける</button>
@@ -276,6 +285,7 @@
       <button class="btn ghost" id="resendBtn2">📨 通信を再送（協力時）</button>
       <div style="height:10px"></div>
       <button class="btn ghost" id="quitBtn">🏠 タイトルへ</button>
+      <div class="note" style="margin-top:10px;">協力プレイ中はゲームは止まりません。「タイトルへ」で切断してもどります。</div>
     </div>
   </div>
 
@@ -295,15 +305,15 @@
     </div>
   </div>
 </div>
-<div id="verBanner">バージョン 1</div>
+<div id="verBanner">バージョン 2</div>
 
 <script>
 "use strict";
 /* ============================================================
-   Survive of Empire  v1
+   Survive of Empire  v2
    移動だけのヴァンサバ風サバイバー / ソロ + PeerJS 2人協力
    ============================================================ */
-const VER = 1;
+const VER = 2;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=> v<a?a : v>b?b : v;
 const rnd = (a,b)=> a + Math.random()*(b-a);
@@ -600,12 +610,13 @@ function director(dt){
    ============================================================ */
 function nearestEnemy(x, y, maxD){
   let best=null, bd = maxD? maxD*maxD : 1e18;
-  for(const e of G.enemies){ const d=dist2(x,y,e.x,e.y); if(d<bd){bd=d;best=e;} }
+  for(const e of G.enemies){ if(e.dead) continue; const d=dist2(x,y,e.x,e.y); if(d<bd){bd=d;best=e;} }
   return best;
 }
+function aliveEnemies(){ return G.enemies.filter(e=>!e.dead); }
 function enemiesIn(x, y, r){
   const out=[];
-  for(const e of G.enemies){ if(dist2(x,y,e.x,e.y) < (r+e.r)*(r+e.r)) out.push(e); }
+  for(const e of G.enemies){ if(e.dead) continue; if(dist2(x,y,e.x,e.y) < (r+e.r)*(r+e.r)) out.push(e); }
   return out;
 }
 function burst(x,y,color,n,spd,size){
@@ -737,11 +748,11 @@ function fireWeapon(p, wid, dt){
     sfx("shoot");
   }
   else if(wid==="missile"){
-    if(!G.enemies.length){ ws.t=.15; return; }
+    if(!aliveEnemies().length){ ws.t=.15; return; }
     ws.t = st.cd * d.cdMul;
     const n = st.count + d.extraProj;
     for(let i=0;i<n;i++){
-      const tgt = pick(G.enemies);
+      const tgt = pick(aliveEnemies());
       G.projs.push({kind:"missile", x:p.x+rnd(-8,8), y:p.y-10, vx:rnd(-60,60), vy:-260, dmg, r:st.size, aoe:st.aoe*d.areaMul, ttl:2.6, tgt, color:"#ff9d5c", owner:p});
     }
     sfx("shoot");
@@ -768,11 +779,12 @@ function fireWeapon(p, wid, dt){
     sfx("shoot");
   }
   else if(wid==="thunder"){
-    if(!G.enemies.length){ ws.t=.2; return; }
+    if(!aliveEnemies().length){ ws.t=.2; return; }
     ws.t = st.cd * d.cdMul;
     const n = st.count + Math.floor(d.extraProj/2);
     for(let i=0;i<n;i++){
-      const tgt = pick(G.enemies);
+      const tgt = pick(aliveEnemies());
+      if(!tgt) break;
       G.fx.push({kind:"strike", x:tgt.x, y:tgt.y, ttl:.22, max:.22});
       enemiesIn(tgt.x, tgt.y, st.size*d.areaMul).forEach(e=>damageEnemy(e, dmg, 0, 0, p));
     }
@@ -797,11 +809,12 @@ function fireWeapon(p, wid, dt){
     sfx("zap");
   }
   else if(wid==="poison"){
-    if(!G.enemies.length){ ws.t=.25; return; }
+    if(!aliveEnemies().length){ ws.t=.25; return; }
     ws.t = st.cd * d.cdMul;
     for(let i=0;i<st.count;i++){
-      const tgt = pick(G.enemies);
-      G.zones.push({x:tgt.x, y:tgt.y, r:st.size*d.areaMul, dps:dmg, ttl:st.dur, owner:p, tick:0});
+      const tgt = pick(aliveEnemies());
+      if(!tgt) break;
+      G.zones.push({x:tgt.x, y:tgt.y, r:st.size*d.areaMul, dps:dmg*2, ttl:st.dur, owner:p, tick:0});
     }
   }
   else if(wid==="nova"){
@@ -830,11 +843,12 @@ function fireWeapon(p, wid, dt){
     sfx("zap");
   }
   else if(wid==="meteor"){
-    if(!G.enemies.length){ ws.t=.25; return; }
+    if(!aliveEnemies().length){ ws.t=.25; return; }
     ws.t = st.cd * d.cdMul;
     const n = st.count + Math.floor(d.extraProj/2);
     for(let i=0;i<n;i++){
-      const tgt = pick(G.enemies);
+      const tgt = pick(aliveEnemies());
+      if(!tgt) break;
       G.fx.push({kind:"meteor", x:tgt.x, y:tgt.y, r:st.size*d.areaMul, ttl:.55, max:.55, dmg, owner:p});
     }
     sfx("shoot");
@@ -858,6 +872,8 @@ function stepGame(dt){
     showBanner("👑 15分クリア！無限モード突入！");
     for(const p of G.players) if(p.alive) burst(p.x,p.y,"#ffc93c",30,240,6);
   }
+  if(G.enemies.some(e=>e.dead)) G.enemies = G.enemies.filter(e=>!e.dead);
+  if(net.role==="host" && net.lastInputAt && performance.now()-net.lastInputAt>600 && G.players[1]){ G.players[1].input.x=0; G.players[1].input.y=0; }
   director(dt);
 
   /* players */
@@ -971,7 +987,8 @@ function stepGame(dt){
   }
   // separation (cheap: only vs close neighbors via simple loop on capped list, every step is OK at <=300)
   const es = G.enemies;
-  for(let i=0;i<es.length;i++){
+  G._sepAlt = !G._sepAlt;
+  for(let i=0;G._sepAlt && i<es.length;i++){
     const a=es[i]; if(a.dead) continue;
     for(let j=i+1;j<es.length;j++){
       const b=es[j]; if(b.dead) continue;
@@ -1013,12 +1030,14 @@ function stepGame(dt){
     }
     for(const e of G.enemies){
       if(e.dead) continue;
-      if(pr.kind==="boom"){ if(pr.hitSet[e.id] && G.time-pr.hitSet[e.id]<.3) continue; }
+      if(pr.hitSet && pr.hitSet[e.id] && G.time-pr.hitSet[e.id]<.35) continue;
       if(dist2(pr.x,pr.y,e.x,e.y) < (pr.r+e.r)*(pr.r+e.r)){
         const L=Math.hypot(pr.vx,pr.vy)||1;
         damageEnemy(e, pr.dmg, pr.vx/L*160, pr.vy/L*160, pr.owner);
-        if(pr.kind==="boom"){ pr.hitSet[e.id]=G.time; }
-        else if(pr.pierce>0){ pr.pierce--; pr.lastHit=e.id; }
+        if(!pr.hitSet) pr.hitSet={};
+        pr.hitSet[e.id]=G.time;
+        if(pr.kind==="boom"){ /* keeps flying */ }
+        else if(pr.pierce>0){ pr.pierce--; }
         else { pr.ttl=0; }
         break;
       }
@@ -1039,7 +1058,7 @@ function stepGame(dt){
   /* zones */
   for(const z of G.zones){
     z.ttl-=dt; z.tick-=dt;
-    if(z.tick<=0){ z.tick=.5; for(const e of enemiesIn(z.x,z.y,z.r)){ e.poisonT=.6; e.poisonDps=z.dps; } }
+    if(z.tick<=0){ z.tick=.5; for(const e of enemiesIn(z.x,z.y,z.r)){ e.poisonT=.6; e.poisonDps=z.dps; damageEnemy(e, z.dps*.6, 0, 0, z.owner); } }
   }
   G.zones = G.zones.filter(z=>z.ttl>0);
 
@@ -1229,9 +1248,12 @@ function guestPicked(idx){
 function afterPickCheck(){
   const all = G.players.every((p,i)=> lvSession.picked[i] || !p.alive);
   if(!all){
-    $("lvWait").style.display="block";
-    $("lvCards").innerHTML="";
-    $("rerollBtn").style.display="none";
+    const me = G.players.indexOf(localPlayer());
+    if(lvSession.picked[me]){
+      $("lvWait").style.display="block";
+      $("lvCards").innerHTML="";
+      $("rerollBtn").style.display="none";
+    }
     return;
   }
   endLevelUp();
@@ -1330,21 +1352,26 @@ function netToast(txt, ms){
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   // bg
-  ctx.fillStyle = "#2c3e50"; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle = "#05070f"; ctx.fillRect(0,0,VW,VH);
   if(!G){ return; }
-  const f = focusPoint();
+  const lpR = localPlayer();
+  const f = (lpR && lpR.alive)? {x:lpR.rx, y:lpR.ry} : focusPoint();
   const shx = G.shake? rnd(-G.shake,G.shake)*.5 : 0, shy = G.shake? rnd(-G.shake,G.shake)*.5 : 0;
-  const camX = (net.role==="guest"? f.x : f.x) - VW/2 + shx;
-  const camY = (net.role==="guest"? f.y : f.y) - VH/2 + shy;
+  const camX = f.x - VW/2 + shx;
+  const camY = f.y - VH/2 + shy;
   G.camX = camX; G.camY = camY;
   // ground grid + patches (world-anchored)
   const grid=92;
   const gx0 = Math.floor(camX/grid)*grid, gy0 = Math.floor(camY/grid)*grid;
-  ctx.fillStyle = "#31485f";
+  ctx.fillStyle = "#0a1122";
   for(let x=gx0; x<camX+VW+grid; x+=grid) for(let y=gy0; y<camY+VH+grid; y+=grid){
     if(((x/grid)+(y/grid))%2===0) ctx.fillRect(x-camX, y-camY, grid, grid);
   }
-  ctx.fillStyle = "rgba(0,0,0,.13)";
+  ctx.strokeStyle = "rgba(0,240,255,.08)"; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=gx0; x<camX+VW+grid; x+=grid){ ctx.moveTo(x-camX,0); ctx.lineTo(x-camX,VH); }
+  for(let y=gy0; y<camY+VH+grid; y+=grid){ ctx.moveTo(0,y-camY); ctx.lineTo(VW,y-camY); }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(0,240,255,.05)";
   for(let x=gx0; x<camX+VW+grid; x+=grid) for(let y=gy0; y<camY+VH+grid; y+=grid){
     const h = Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;
     if(h>.62) ctx.beginPath(), ctx.arc(x-camX+grid*h, y-camY+grid*((h*7)%1), 16+h*22, 0, 7), ctx.fill();
@@ -1458,7 +1485,7 @@ function render(){
   ctx.textAlign="center"; ctx.textBaseline="middle";
   for(const dn of G.dmgNums){
     const [x,y]=W2S(dn.x,dn.y);
-    ctx.font = (dn.big? "900 21px" : dn.crit? "900 18px" : "800 14px") + " 'M PLUS Rounded 1c',sans-serif";
+    ctx.font = (dn.big? "900 21px" : dn.crit? "900 18px" : "800 14px") + " 'Orbitron','Zen Kaku Gothic New',sans-serif";
     ctx.lineWidth=3.5; ctx.strokeStyle="rgba(10,15,22,.85)";
     const txt = dn.v + (dn.crit?"!":"");
     ctx.strokeText(txt,x,y); ctx.fillStyle = dn.big? "#ffc93c" : dn.crit? "#ffe95c" : "#ffffff"; ctx.fillText(txt,x,y);
@@ -1566,6 +1593,10 @@ function drawPlayer(p, x, y){
   }
   // shadow
   ctx.fillStyle="rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(0,15,13,5,0,0,7); ctx.fill();
+  // neon ring
+  ctx.strokeStyle = p.isLocal? "rgba(0,240,255,.9)" : "rgba(255,43,214,.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,0,19,0,7); ctx.stroke();
   // body: round hero
   ctx.fillStyle = p.color;
   ctx.beginPath(); ctx.arc(0,0,15,0,7); ctx.fill();
@@ -1578,7 +1609,7 @@ function drawPlayer(p, x, y){
   ctx.beginPath(); ctx.arc(-5*p.face + (p.face>0?1.5:-1.5), 1, 2.4, 0, 7); ctx.arc(5*p.face + (p.face>0?1.5:-1.5), 1, 2.4, 0, 7); ctx.fill();
   ctx.restore();
   // name + down/revive UI
-  ctx.font="800 11px 'M PLUS Rounded 1c',sans-serif"; ctx.textAlign="center";
+  ctx.font="800 11px 'Orbitron','Zen Kaku Gothic New',sans-serif"; ctx.textAlign="center";
   ctx.lineWidth=3; ctx.strokeStyle="rgba(8,14,20,.8)";
   const nm = p.isLocal? "YOU" : p.name;
   ctx.strokeText(nm, x, y-26); ctx.fillStyle = p.isLocal? "#ffd94d" : "#8ad0ff"; ctx.fillText(nm, x, y-26);
@@ -1588,7 +1619,7 @@ function drawPlayer(p, x, y){
       ctx.fillStyle="rgba(5,10,16,.7)"; ctx.fillRect(x-26, y+22, 52, 7);
       ctx.fillStyle="#8affd1"; ctx.fillRect(x-25, y+23, 50*clamp(p.reviveT/3,0,1), 5);
     } else {
-      ctx.font="800 11px 'M PLUS Rounded 1c',sans-serif"; ctx.fillStyle="#fff";
+      ctx.font="800 11px 'Orbitron','Zen Kaku Gothic New',sans-serif"; ctx.fillStyle="#fff";
       ctx.fillText("たすけて！", x, y+30);
     }
   }
@@ -1713,6 +1744,15 @@ function loop(ts){
   if(net.role==="guest"){
     // guest: send input, render from state (state updated by snapshots)
     if(lp){ lp.input = readLocalInput(); }
+    if(lp && lp.alive && !lp.down && G.running && !G.paused){
+      const dsp = derived(lp).speed;
+      lp.x += lp.input.x*dsp*dt; lp.y += lp.input.y*dsp*dt;
+      if(lp.input.x!==0) lp.face = lp.input.x>0?1:-1;
+    }
+    if(G.running && !G.over && net.lastSnapAt && performance.now()-net.lastSnapAt>3000 && performance.now()-(net.lastSnapWarn||0)>6000){
+      net.lastSnapWarn = performance.now();
+      netToast("⚠️ 通信が止まっています。🏠ボタンからタイトルへ戻れます", 5000);
+    }
     inputSendT -= dt;
     if(inputSendT<=0 && net.conn && net.conn.open){
       inputSendT = .08;
@@ -1725,7 +1765,7 @@ function loop(ts){
   stepGame(dt);
   if(net.role==="host"){
     snapSendT -= dt;
-    if(snapSendT<=0){ snapSendT = .12; sendSnapshot(); }
+    if(snapSendT<=0){ snapSendT = .09; sendSnapshot(); }
   }
   render();
 }
@@ -1761,9 +1801,12 @@ $("onlineBtn").addEventListener("click", ()=>{ audioInit(); $("onlineScreen").cl
 $("onlineBack").addEventListener("click", ()=>{ $("onlineScreen").classList.remove("on"); netDisconnect(true); setNetStatus("モードを選んでね"); });
 $("pauseBtn").addEventListener("click", ()=>{
   if(!G || G.paused) return;
-  if(net.role!=="solo"){ netToast("協力プレイ中はポーズできません"); return; }
-  G.paused="pause"; $("pauseScreen").classList.add("on");
+  if(net.role==="solo"){ G.paused="pause"; $("pauseTitle").textContent="⏸ ポーズ"; }
+  else { $("pauseTitle").textContent="📋 メニュー"; netToast("協力中はゲームは止まらないよ（メニューだけ開きます）"); }
+  $("pauseScreen").classList.add("on");
 });
+$("menuBtn").addEventListener("click", ()=>{ $("pauseBtn").click(); });
+$("lvQuitBtn").addEventListener("click", toTitle);
 $("resumeBtn").addEventListener("click", ()=>{ if(G && G.paused==="pause"){ G.paused=null; } $("pauseScreen").classList.remove("on"); });
 $("quitBtn").addEventListener("click", ()=>{ $("pauseScreen").classList.remove("on"); toTitle(); });
 $("muteBtn").addEventListener("click", function(){ muted=!muted; this.textContent = muted? "🔇":"🔊"; if(!muted) audioInit(); });
@@ -1796,6 +1839,8 @@ function peerConfig(){
   return { config:{ iceServers:[
     { urls:"stun:stun.l.google.com:19302" },
     { urls:"stun:stun1.l.google.com:19302" },
+    { urls:"stun:stun2.l.google.com:19302" },
+    { urls:"stun:stun3.l.google.com:19302" },
     { urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject" },
     { urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject" },
   ]}};
@@ -1804,6 +1849,17 @@ function makeCode(){
   const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s="";
   for(let i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)];
   return s;
+}
+function ensurePeerLib(){
+  return new Promise(res=>{
+    if(typeof Peer!=="undefined") return res(true);
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload=()=>res(typeof Peer!=="undefined");
+    s.onerror=()=>res(false);
+    document.head.appendChild(s);
+    setTimeout(()=>res(typeof Peer!=="undefined"), 3500);
+  });
 }
 function netSend(obj){
   if(net.conn && net.conn.open){ obj.seq = ++net.seq; try{ net.conn.send(obj); }catch(e){} }
@@ -1854,7 +1910,7 @@ function bindConn(conn, isHost){
   });
   conn.on("close", ()=>{
     netLog("接続が閉じました");
-    if(G && G.running) netToast("⚠️ 相方との接続が切れました", 6000);
+    if(G && G.running){ netToast("⚠️ 相方との接続が切れました", 6000); $("pauseScreen").classList.add("on"); }
     setNetStatus("切断されました。部屋を作り直してね");
   });
   conn.on("error", err=>{ netLog("接続エラー(軽微): "+err); });
@@ -1873,12 +1929,12 @@ function onNetData(d, isHost){
       }
       break;
     case "ack": if(net.pending[d.what]){ delete net.pending[d.what]; netLog("ACK受信: "+d.what); } break;
-    case "input": if(isHost && G && G.players[1]){ G.players[1].input.x=d.x; G.players[1].input.y=d.y; } break;
+    case "input": if(isHost && G && G.players[1]){ G.players[1].input.x=d.x; G.players[1].input.y=d.y; net.lastInputAt=performance.now(); } break;
     case "start": if(!isHost){ ackCritical("start"); guestStart(d); } break;
     case "snap": if(!isHost) applySnapshot(d); break;
     case "lvl": if(!isHost){ ackCritical("lvl"); guestLevelUp(d); } break;
     case "pick": if(isHost && lvSession && !lvSession.picked[1]) guestPicked(d.idx); break;
-    case "resume": if(!isHost){ delete net.pending["pick"]; $("levelScreen").classList.remove("on"); lvSession=null; if(G) G.paused=null; } break;
+    case "resume": if(!isHost){ ackCritical("resume"); delete net.pending["pick"]; $("levelScreen").classList.remove("on"); lvSession=null; if(G) G.paused=null; } break;
     case "over": if(!isHost){ ackCritical("over"); guestGameOver(d); } break;
     case "fx": if(!isHost){ if(d.kind==="chest") showToast("🎁 "+d.msg); else if(d.kind==="banner") showBanner(d.msg); } break;
     case "reroll": if(isHost && lvSession && G.rerolls>0){ G.rerolls--; lvSession.choices[1]=genChoices(G.players[1]); sendCritical("lvl", {choices: lvSession.choices[1], rerolled:true}); } break;
@@ -1889,7 +1945,7 @@ function onNetData(d, isHost){
 function netSendFx(kind, msg){ netSend({t:"fx", kind, msg}); }
 
 /* ---- host ---- */
-$("hostBtn").addEventListener("click", ()=>{
+$("hostBtn").addEventListener("click", async ()=>{
   audioInit(); netDisconnect(true);
   net.role="host";
   net.code = makeCode();
@@ -1897,14 +1953,14 @@ $("hostBtn").addEventListener("click", ()=>{
   $("roomCodeTxt").textContent = net.code;
   setNetStatus("部屋を作成中…");
   netLog("ホスト開始 コード="+net.code);
-  if(typeof Peer==="undefined"){ setNetStatus("⚠️ 通信ライブラリを読み込めませんでした。電波の良い場所で開き直してね"); return; }
+  if(!(await ensurePeerLib())){ setNetStatus("⚠️ 通信ライブラリを読み込めませんでした。電波の良い場所で開き直してね"); return; }
   net.peer = new Peer("soe-"+net.code, peerConfig());
   net.peer.on("open", ()=> setNetStatus("待機中… 相方にコード「"+net.code+"」を教えてね"));
   net.peer.on("connection", conn=>{ netLog("ゲストが接続してきました"); bindConn(conn, true); });
   net.peer.on("error", err=>{ netLog("Peerエラー: "+err.type); if(err.type==="unavailable-id"){ setNetStatus("そのコードは使用中でした。もう一度「部屋を作る」を押してね"); } });
 });
 $("joinModeBtn").addEventListener("click", ()=>{ $("joinArea").style.display="block"; $("hostArea").style.display="none"; });
-$("joinBtn").addEventListener("click", ()=>{
+$("joinBtn").addEventListener("click", async ()=>{
   audioInit();
   const code = $("joinCodeIn").value.trim().toUpperCase();
   if(code.length!==4){ setNetStatus("4文字のコードを入力してね"); return; }
@@ -1912,7 +1968,7 @@ $("joinBtn").addEventListener("click", ()=>{
   net.role="guest"; net.code=code;
   setNetStatus("接続中…");
   netLog("ゲストとして接続 コード="+code);
-  if(typeof Peer==="undefined"){ setNetStatus("⚠️ 通信ライブラリを読み込めませんでした"); return; }
+  if(!(await ensurePeerLib())){ setNetStatus("⚠️ 通信ライブラリを読み込めませんでした。電波の良い場所で開き直してね"); return; }
   net.peer = new Peer(peerConfig());
   net.peer.on("open", ()=>{
     const conn = net.peer.connect("soe-"+code, { reliable:true });
@@ -1956,6 +2012,7 @@ function sendSnapshot(){
 }
 /* ---- guest ---- */
 function guestStart(d){
+  if(G && G.running && !G.over){ netLog("開始メッセージの重複を無視"); return; }
   const p1 = newPlayer(0,0, "#ffd94d", "ホスト", false);
   const p2 = newPlayer(70,40, d.color2 || COLORS[myColorIdx], "あなた", true);
   p2.isLocal = true;
@@ -1967,15 +2024,20 @@ function guestStart(d){
 }
 function applySnapshot(d){
   if(!G) return;
+  net.lastSnapAt = performance.now();
   G.time = d.time; G.kills = d.kills; G.level = d.level; G.xp = d.xp; G.xpNext = d.xpNext;
   G.cleared = !!d.cleared; G.rerolls = d.rerolls;
   if(d.paused && !lvSession) G.paused = "levelup"; else if(!d.paused && G.paused==="levelup" && !lvSession) G.paused=null;
   d.players.forEach((sp,i)=>{
     const p = G.players[i]; if(!p) return;
-    p.x=sp.x; p.y=sp.y; p.hp=sp.hp; p.down=!!sp.down; p.alive=!!sp.alive; p.face=sp.face; p.reviveT=sp.reviveT;
+    if(p.isLocal){
+      const dx=sp.x-p.x, dy=sp.y-p.y, dd=Math.hypot(dx,dy);
+      if(dd>170){ p.x=sp.x; p.y=sp.y; } else { p.x+=dx*.32; p.y+=dy*.32; }
+    } else { p.x=sp.x; p.y=sp.y; }
+    p.hp=sp.hp; p.down=!!sp.down; p.alive=!!sp.alive; p.face=sp.face; p.reviveT=sp.reviveT;
     p.weapons = sp.weapons; p.passives = sp.passives;
     // keep orbit angle advancing locally for visuals
-    for(const wid of ["orb","blade"]){ if(p.weapons[wid]){ const ws=p.ws[wid]||(p.ws[wid]={t:0,ang:rnd(0,6)}); ws.ang += (wid==="orb"? 2.6:-2.0)*.12; } }
+    for(const wid of ["orb","blade"]){ if(p.weapons[wid]){ const ws=p.ws[wid]||(p.ws[wid]={t:0,ang:rnd(0,6)}); ws.ang += (wid==="orb"? 2.6:-2.0)*.09; } }
   });
   const byId = {};
   for(const e of G.enemies) byId[e.id]=e;
@@ -1999,7 +2061,7 @@ function applySnapshot(d){
   G.chests = d.chests.map(a=>({ id:0, x:a[0], y:a[1], rx:a[0], ry:a[1] }));
   G.zones = d.zones.map(a=>({ x:a[0], y:a[1], r:a[2], ttl:1 }));
   G.fx = G.fx.filter(f=>f.ttl>0);
-  for(const f of G.fx) f.ttl -= .12;
+  for(const f of G.fx) f.ttl -= .09;
   if(d.boss){ G.boss = { name:d.boss.name, hp:d.boss.hp, maxHp:d.boss.max, dead:false }; }
   else G.boss = null;
   refreshBuildUIThrottled();
@@ -2016,7 +2078,7 @@ function guestLevelUp(d){
   netLog("レベルアップ選択を受信");
 }
 function guestGameOver(d){
-  if(!G) return;
+  if(!G || G.over) return;
   G.time=d.time; G.level=d.level; G.kills=d.kills; G.cleared=!!d.cleared;
   gameOver();
 }
