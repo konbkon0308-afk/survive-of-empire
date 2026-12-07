@@ -154,6 +154,23 @@
     background:rgba(8,6,20,.94); border:1.5px solid var(--mag); color:#ffd7f6; font-weight:900; font-size:13.5px;
     border-radius:4px; padding:9px 16px; display:none; max-width:92vw; text-align:center; box-shadow:0 0 16px rgba(255,43,214,.4); }
   .kbd{ background:#0a1428; border:1.5px solid #2b6ea6; border-bottom-width:3px; border-radius:3px; padding:0 7px; font-weight:900; color:var(--neon); font-family:"Orbitron",sans-serif; }
+  .sbRow{ display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:7px 9px; margin-bottom:6px; }
+  .sbRow .sbIco{ font-size:22px; width:30px; text-align:center; flex:0 0 auto; }
+  .sbRow .sbName{ flex:1; font-weight:900; font-size:13.5px; line-height:1.3; }
+  .sbRow .sbName small{ display:block; color:var(--sub); font-weight:700; font-size:11px; }
+  .lvCtl{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+  .lvCtl button{ width:36px; height:36px; min-height:36px; border-radius:6px; border:1.5px solid #2b6ea6; background:#0a1428; color:#fff; font-size:18px; font-weight:900; padding:0; }
+  .lvCtl .lvVal{ min-width:52px; text-align:center; font-family:"Orbitron",sans-serif; font-weight:900; font-size:13px; color:var(--gold); }
+  .chipRow{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ border:1.5px solid #2b6ea6; background:#0a1226; color:var(--txt); border-radius:999px; padding:8px 12px; min-height:40px; font-weight:900; font-size:13px; }
+  .chip.sel{ background:var(--neon); color:#00131a; border-color:#fff; box-shadow:0 0 10px rgba(0,240,255,.6); }
+  .chip.mag{ border-color:#a04a7a; } .chip.mag.sel{ background:var(--mag); color:#fff; }
+  .toggleRow{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tgl{ flex:1; min-width:140px; border:1.5px solid #2b6ea6; background:#0a1226; color:var(--sub); border-radius:6px; padding:10px; font-weight:900; font-size:13.5px; min-height:46px; }
+  .tgl.on{ background:#123a1e; color:#8affb0; border-color:#2ea862; box-shadow:0 0 10px rgba(0,220,120,.35); }
+  #sandboxScreen,#sandboxPanel{ background:rgba(3,5,12,.92); }
+  #sandboxPanel{ justify-content:flex-start; z-index:56; }
+  .sbSec{ margin:14px 0 6px; font-weight:900; color:var(--neon); letter-spacing:1px; font-size:14px; }
 </style>
 
 </head>
@@ -173,6 +190,7 @@
         <div id="killBox">💀 0</div>
         <div id="bossWrap"><div id="bossName">BOSS</div><div id="bossBarOuter"><div id="bossBar"></div></div></div>
         <div class="hudBtns">
+          <button class="iconBtn" id="sbBtn" aria-label="サンドボックス" style="display:none; border-color:#ffe600; color:#ffe600;">🧪</button>
           <button class="iconBtn" id="muteBtn" aria-label="サウンド切替">🔊</button>
           <button class="iconBtn" id="pauseBtn" aria-label="ポーズ">⏸</button>
           <button class="iconBtn" id="menuBtn" aria-label="メニュー・タイトルへもどる">🏠</button>
@@ -204,6 +222,8 @@
       <div style="height:10px"></div>
       <button class="btn blue" id="onlineBtn">👥 オンライン協力（2人）</button>
       <div style="height:10px"></div>
+      <button class="btn ghost" id="sandboxBtn" style="border-color:#ffe600; color:#ffe600;">🧪 サンドボックス（自由実験）</button>
+      <div style="height:10px"></div>
       <button class="btn ghost" id="howtoBtn">❓ あそびかた</button>
       <div style="height:14px"></div>
       <h3>🏆 記録</h3>
@@ -229,6 +249,7 @@
         <li>🍖回復肉、🧲磁石（ジェム全吸収）、💣爆弾（全体ダメージ）がたまにドロップ。</li>
         <li><b>15:00</b>まで生き残ればクリア👑 その後も無限に続けられる。</li>
         <li>協力プレイでは、倒れた仲間のそばに3秒いると<b>蘇生</b>できるよ。</li>
+        <li>🧪<b>サンドボックス</b>では武器レベルを自由に設定して持ち込めて、ゲーム中も敵を好きな種類・数だけ出せるよ（記録には残らない）。</li>
       </ul>
       <h3>⚔️ 進化の組み合わせ</h3>
       <div class="note" id="evoList"></div>
@@ -263,6 +284,72 @@
       <div style="height:10px"></div>
       <div class="note">通信ログ</div>
       <div id="netLog"></div>
+    </div>
+  </div>
+
+  <!-- SANDBOX SETUP -->
+  <div class="screen" id="sandboxScreen">
+    <div class="panel" style="width:min(94vw,520px);">
+      <h3>🧪 サンドボックス設定</h3>
+      <div class="note">好きな武器を好きなレベルで持ち込んで、敵も自由に出せる実験モード。記録には残らないよ。ゲーム中も右上の🧪ボタンからいつでも武器変更・敵スポーンができる。</div>
+      <div class="sbSec">⚔️ 武器レベル（0＝なし／最大Lv5／進化対応武器はEVOまで）</div>
+      <div id="sbWeaponList"></div>
+      <div class="sbSec">💠 パッシブレベル</div>
+      <div id="sbPassiveList"></div>
+      <div class="sbSec">⚙️ オプション</div>
+      <div class="toggleRow">
+        <button class="tgl" id="sbGodTgl">🛡️ 無敵：OFF</button>
+        <button class="tgl" id="sbNoSpawnTgl">🚫 自然湧きなし：OFF</button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn" id="sbStartBtn" style="background:linear-gradient(90deg,#ffe600,#ffb300);">🧪 サンドボックス開始</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="sbBackBtn">← もどる</button>
+    </div>
+  </div>
+
+  <!-- SANDBOX PANEL (in-game) -->
+  <div class="screen" id="sandboxPanel">
+    <div class="panel" style="width:min(94vw,520px);">
+      <h3>🧪 サンドボックスパネル</h3>
+      <div class="sbSec">👹 敵を出す</div>
+      <div class="chipRow" id="sbEnemyChips"></div>
+      <div style="height:8px"></div>
+      <div class="note">出す数</div>
+      <div class="chipRow" id="sbCountChips"></div>
+      <div style="height:10px"></div>
+      <div class="btnRow">
+        <button class="btn small" id="sbSpawnBtn">👹 スポーン</button>
+        <button class="btn blue small" id="sbSpawnEliteBtn">👑 エリート</button>
+      </div>
+      <div style="height:8px"></div>
+      <div class="btnRow">
+        <button class="btn small" id="sbSpawnBossBtn" style="background:linear-gradient(90deg,#ff2d55,#ff2bd6); color:#fff;">💀 ボス召喚</button>
+        <button class="btn ghost small" id="sbClearBtn">🧹 敵を全消し</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn ghost small" id="sbKillAllBtn" style="width:100%;">💥 敵を全滅させる（ドロップあり）</button>
+      <div class="sbSec">⚔️ 武器レベル（その場で変更）</div>
+      <div id="sbLiveWeaponList"></div>
+      <div class="sbSec">🎁 その他</div>
+      <div class="btnRow">
+        <button class="btn ghost small" id="sbLvUpBtn">⬆️ レベル+1</button>
+        <button class="btn ghost small" id="sbHealBtn">🍖 HP全回復</button>
+      </div>
+      <div style="height:8px"></div>
+      <div class="btnRow">
+        <button class="btn ghost small" id="sbChestBtn">🎁 宝箱ドロップ</button>
+        <button class="btn ghost small" id="sbTimeBtn">⏩ 時間+60秒</button>
+      </div>
+      <div style="height:8px"></div>
+      <div class="toggleRow">
+        <button class="tgl" id="sbGodTgl2">🛡️ 無敵：OFF</button>
+        <button class="tgl" id="sbNoSpawnTgl2">🚫 自然湧きなし：OFF</button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn" id="sbCloseBtn">▶ ゲームにもどる</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost small" id="sbQuitBtn" style="width:100%;">🏠 タイトルへもどる</button>
     </div>
   </div>
 
@@ -305,7 +392,7 @@
     </div>
   </div>
 </div>
-<div id="verBanner">バージョン 2</div>
+<div id="verBanner">バージョン 3</div>
 
 <script>
 "use strict";
@@ -313,7 +400,7 @@
    Survive of Empire  v2
    移動だけのヴァンサバ風サバイバー / ソロ + PeerJS 2人協力
    ============================================================ */
-const VER = 2;
+const VER = 3;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=> v<a?a : v>b?b : v;
 const rnd = (a,b)=> a + Math.random()*(b-a);
@@ -424,6 +511,24 @@ const WEAPONS = {
   meteor:  { name:"メテオ", icon:"🌠", kind:"instant", color:"#ff8a5c",
              desc:l=>`隕石${[1,2,3,4,5][l-1]}発が大爆発`,
              stats:l=>({dmg:[32,44,58,76,100][l-1], cd:[2.2,2.05,1.9,1.7,1.5][l-1], count:[1,2,3,4,5][l-1], size:78}) },
+  scatter: { name:"スキャッターガン", icon:"💥", kind:"proj", color:"#ffd166",
+             desc:l=>`散弾${[5,6,7,8,10][l-1]}発を扇状にばらまく近距離最強`,
+             stats:l=>({dmg:[7,9,12,15,20][l-1], cd:[.9,.85,.8,.72,.65][l-1], count:[5,6,7,8,10][l-1], size:6, pierce:0}) },
+  frost:   { name:"フロストランス", icon:"🧊", kind:"proj", color:"#aef1ff",
+             desc:l=>`氷の槍${[1,2,2,3,4][l-1]}本が貫通し、敵を凍らせて遅くする`,
+             stats:l=>({dmg:[14,19,25,33,44][l-1], cd:[.8,.75,.7,.62,.55][l-1], count:[1,2,2,3,4][l-1], size:8, pierce:[1,1,2,2,3][l-1]}) },
+  grenade: { name:"グレネードランチャー", icon:"💣", kind:"proj", color:"#c0ff7a",
+             desc:l=>`爆裂グレネード${[1,2,2,3,4][l-1]}発、着弾で範囲爆発`,
+             stats:l=>({dmg:[20,27,36,47,62][l-1], cd:[1.4,1.3,1.2,1.05,.95][l-1], count:[1,2,2,3,4][l-1], size:9, aoe:[70,76,84,92,104][l-1]}) },
+  aura:    { name:"ホーリーオーラ", icon:"✨", kind:"aura", color:"#fff3a0",
+             desc:l=>`聖なるオーラが近づく敵を常に焼く（範囲${[95,105,118,130,148][l-1]}）`,
+             stats:l=>({dmg:[10,14,18,24,32][l-1], cd:0, count:1, size:[95,105,118,130,148][l-1]}) },
+  vortex:  { name:"ヴォルテックス", icon:"🌪️", kind:"instant", color:"#d0a2ff",
+             desc:l=>`渦巻き${[1,1,2,2,3][l-1]}箇所で敵を引き寄せて切り刻む`,
+             stats:l=>({dmg:[18,24,32,42,56][l-1], cd:[2.8,2.6,2.4,2.15,1.9][l-1], count:[1,1,2,2,3][l-1], size:[120,132,145,160,178][l-1]}) },
+  rail:    { name:"レールキャノン", icon:"🔫", kind:"instant", color:"#ff5c8a",
+             desc:l=>`超高威力の貫通砲撃（${[1,1,1,2,2][l-1]}方向）`,
+             stats:l=>({dmg:[45,60,80,105,140][l-1], cd:[2.0,1.85,1.7,1.55,1.35][l-1], count:[1,1,1,2,2][l-1], size:[14,16,18,20,24][l-1]}) },
 };
 /* evolutions: weapon Lv5 + passive(any lv) -> chest opens evolution */
 const EVOS = {
@@ -433,6 +538,9 @@ const EVOS = {
   chain:   { need:"power",  name:"雷神チェーン", icon:"🔱", stats:()=>({dmg:84, cd:.85, count:13, size:190}), desc:"13連鎖する雷神の裁き" },
   boomerang:{ need:"boots", name:"疾風ブーメラン", icon:"🌪️", stats:()=>({dmg:72, cd:.6, count:6, size:16}), desc:"超高速で往復する6本の疾風" },
   meteor:  { need:"power",  name:"アルマゲドン", icon:"☄️", stats:()=>({dmg:170, cd:1.3, count:8, size:96}), desc:"8発の隕石が世界を終わらせる" },
+  scatter: { need:"boots",  name:"フルオートショット", icon:"🎇", stats:()=>({dmg:26, cd:.38, count:14, size:6, pierce:1}), desc:"14発散弾を高速連射する最終兵器" },
+  frost:   { need:"lens",   name:"アブソリュートゼロ", icon:"❄️", stats:()=>({dmg:68, cd:.45, count:5, size:10, pierce:4}), desc:"絶対零度の槍が全てを凍らせる" },
+  aura:    { need:"regen",  name:"セイクリッドフィールド", icon:"🌟", stats:()=>({dmg:52, cd:0, count:1, size:190}), desc:"巨大な聖域が敵を寄せ付けない" },
 };
 /* ---------------- Data: Passives ---------------- */
 const PASSIVES = {
@@ -520,9 +628,10 @@ function newGame(players){
     rerolls:3, cleared:false, shake:0, flashT:0, slowmo:0,
     pendingLevels:0, paused:null, // null | 'levelup' | 'pause' | 'chest'
     camX:0, camY:0, eventT:40, startAt:Date.now(),
+    sandbox:false, god:false, noSpawn:false,
   };
 }
-function xpNeed(lv){ return Math.floor(5 + (lv-1)*4.2 + Math.pow(lv-1, 1.72)); }
+function xpNeed(lv){ return Math.floor(4 + (lv-1)*2.0 + Math.pow(lv-1, 1.30)); }
 
 /* ============================================================
    Spawning
@@ -716,6 +825,18 @@ function fireWeapon(p, wid, dt){
     }
     return;
   }
+  if(kind==="aura"){
+    const radius = (st.radius || st.size) * d.areaMul;
+    for(const e of enemiesIn(p.x, p.y, radius)){
+      if(!e.orbCd) e.orbCd={};
+      const okey = "aura_"+p.id;
+      if(!e.orbCd[okey] || G.time - e.orbCd[okey] > .42){
+        e.orbCd[okey] = G.time;
+        damageEnemy(e, dmg, (e.x-p.x)*.6, (e.y-p.y)*.6, p);
+      }
+    }
+    return;
+  }
   if(kind==="summon"){ // drone: each drone shoots nearest in range
     ws.t -= dt;
     if(ws.t<=0){
@@ -853,6 +974,72 @@ function fireWeapon(p, wid, dt){
     }
     sfx("shoot");
   }
+  else if(wid==="scatter"){
+    const tgt = nearestEnemy(p.x, p.y, 460); if(!tgt){ ws.t=.12; return; }
+    ws.t = st.cd * d.cdMul;
+    const baseA = Math.atan2(tgt.y-p.y, tgt.x-p.x);
+    const n = st.count + d.extraProj*2;
+    for(let i=0;i<n;i++){
+      const a = baseA + (i-(n-1)/2)*0.11 + rnd(-.04,.04);
+      G.projs.push({kind:"bolt", x:p.x, y:p.y-6, vx:Math.cos(a)*640, vy:Math.sin(a)*640, dmg, r:st.size, pierce:st.pierce||0, ttl:.42, color:"#ffd166", owner:p});
+    }
+    sfx("boom");
+  }
+  else if(wid==="frost"){
+    const tgt = nearestEnemy(p.x, p.y, 580); if(!tgt){ ws.t=.12; return; }
+    ws.t = st.cd * d.cdMul;
+    const n = st.count + d.extraProj;
+    for(let i=0;i<n;i++){
+      const a = Math.atan2(tgt.y-p.y, tgt.x-p.x) + (i-(n-1)/2)*0.14;
+      G.projs.push({kind:"bolt", x:p.x, y:p.y-6, vx:Math.cos(a)*600, vy:Math.sin(a)*600, dmg, r:st.size, pierce:st.pierce, ttl:1.1, color:"#aef1ff", frost:1, owner:p});
+    }
+    sfx("zap");
+  }
+  else if(wid==="grenade"){
+    const tgt = nearestEnemy(p.x, p.y, 560); if(!tgt){ ws.t=.15; return; }
+    ws.t = st.cd * d.cdMul;
+    const n = st.count + d.extraProj;
+    for(let i=0;i<n;i++){
+      const a = Math.atan2(tgt.y-p.y, tgt.x-p.x) + (i-(n-1)/2)*0.22;
+      G.projs.push({kind:"grenade", x:p.x, y:p.y-8, vx:Math.cos(a)*430, vy:Math.sin(a)*430, dmg, r:st.size, aoe:st.aoe*d.areaMul, ttl:.85, color:"#c0ff7a", owner:p});
+    }
+    sfx("shoot");
+  }
+  else if(wid==="vortex"){
+    if(!aliveEnemies().length){ ws.t=.25; return; }
+    ws.t = st.cd * d.cdMul;
+    for(let i=0;i<st.count;i++){
+      const tgt = pick(aliveEnemies()); if(!tgt) break;
+      const r = st.size*d.areaMul;
+      G.fx.push({kind:"nova", x:tgt.x, y:tgt.y, r, ttl:.35, max:.35});
+      for(const e of enemiesIn(tgt.x, tgt.y, r)){
+        const a = Math.atan2(tgt.y-e.y, tgt.x-e.x);
+        e.kx += Math.cos(a)*520; e.ky += Math.sin(a)*520;
+        e.slowT = Math.max(e.slowT, 1.2);
+        damageEnemy(e, dmg, 0, 0, p);
+      }
+    }
+    sfx("zap");
+  }
+  else if(wid==="rail"){
+    const tgt = nearestEnemy(p.x, p.y, 700); if(!tgt){ ws.t=.15; return; }
+    ws.t = st.cd * d.cdMul;
+    const baseA = Math.atan2(tgt.y-p.y, tgt.x-p.x);
+    for(let i=0;i<st.count;i++){
+      const a = baseA + (i-(st.count-1)/2)*0.5;
+      G.fx.push({kind:"beam", x:p.x, y:p.y-6, ang:a, len:720, w:st.size*d.areaMul, ttl:.22, max:.22});
+      for(const e of G.enemies){
+        if(e.dead) continue;
+        const dx=e.x-p.x, dy=e.y-p.y;
+        const along = dx*Math.cos(a)+dy*Math.sin(a);
+        if(along<0||along>720) continue;
+        const perp = Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));
+        if(perp < st.size*d.areaMul + e.r) damageEnemy(e, dmg, Math.cos(a)*220, Math.sin(a)*220, p);
+      }
+    }
+    G.shake = Math.max(G.shake, 5);
+    sfx("boom");
+  }
 }
 
 /* ============================================================
@@ -874,7 +1061,7 @@ function stepGame(dt){
   }
   if(G.enemies.some(e=>e.dead)) G.enemies = G.enemies.filter(e=>!e.dead);
   if(net.role==="host" && net.lastInputAt && performance.now()-net.lastInputAt>600 && G.players[1]){ G.players[1].input.x=0; G.players[1].input.y=0; }
-  director(dt);
+  if(!(G.sandbox && G.noSpawn)) director(dt);
 
   /* players */
   for(const p of G.players){
@@ -1028,10 +1215,23 @@ function stepGame(dt){
       }
       continue;
     }
+    if(pr.kind==="grenade" && pr.ttl<=0){
+      G.fx.push({kind:"expl", x:pr.x, y:pr.y, r:pr.aoe, ttl:.25, max:.25});
+      enemiesIn(pr.x, pr.y, pr.aoe).forEach(e=>damageEnemy(e, pr.dmg, (e.x-pr.x)*1.6, (e.y-pr.y)*1.6, pr.owner));
+      burst(pr.x,pr.y,"#c0ff7a",12,220,5); sfx("boom");
+      continue;
+    }
     for(const e of G.enemies){
       if(e.dead) continue;
       if(pr.hitSet && pr.hitSet[e.id] && G.time-pr.hitSet[e.id]<.35) continue;
       if(dist2(pr.x,pr.y,e.x,e.y) < (pr.r+e.r)*(pr.r+e.r)){
+        if(pr.kind==="grenade"){
+          G.fx.push({kind:"expl", x:pr.x, y:pr.y, r:pr.aoe, ttl:.25, max:.25});
+          enemiesIn(pr.x, pr.y, pr.aoe).forEach(en=>damageEnemy(en, pr.dmg, (en.x-pr.x)*1.6, (en.y-pr.y)*1.6, pr.owner));
+          burst(pr.x,pr.y,"#c0ff7a",12,220,5); sfx("boom");
+          pr.ttl=0; break;
+        }
+        if(pr.frost){ e.frozenT = Math.max(e.frozenT, .55); e.slowT = Math.max(e.slowT, 1.6); }
         const L=Math.hypot(pr.vx,pr.vy)||1;
         damageEnemy(e, pr.dmg, pr.vx/L*160, pr.vy/L*160, pr.owner);
         if(!pr.hitSet) pr.hitSet={};
@@ -1090,6 +1290,7 @@ function stepGame(dt){
   }
 }
 function hurtPlayer(p, raw){
+  if(G && G.god) return;
   const d = derived(p);
   const dmg = Math.max(1, raw - d.armor);
   p.hp -= dmg; p.ifr = .45; p.dmgFlashT = .25;
@@ -1286,25 +1487,162 @@ function startSolo(){
   G = newGame([p]);
   beginPlay();
 }
+/* ============================================================
+   Sandbox
+   ============================================================ */
+const sbCfg = { weapons:{ star:1 }, passives:{}, god:false, noSpawn:false };
+let sbEnemyType = "slime", sbCount = 10;
+function lvLabel(v, wid){
+  if(v==="evo") return "EVO";
+  if(!v) return "なし";
+  return "Lv"+v;
+}
+function cycleLv(cur, dir, wid){
+  const hasEvo = wid && !!EVOS[wid];
+  const seq = hasEvo ? [0,1,2,3,4,5,"evo"] : [0,1,2,3,4,5];
+  let i = seq.indexOf(cur||0); if(i<0) i=0;
+  i = (i + dir + seq.length) % seq.length;
+  return seq[i];
+}
+function buildLvList(container, store, isWeapon, onChange){
+  container.innerHTML = "";
+  const defs = isWeapon ? WEAPONS : PASSIVES;
+  for(const id of Object.keys(defs)){
+    const def = defs[id];
+    const row = document.createElement("div"); row.className="sbRow";
+    const val = document.createElement("span"); val.className="lvVal"; val.textContent = lvLabel(store[id], isWeapon?id:null);
+    const minus = document.createElement("button"); minus.textContent="−";
+    const plus = document.createElement("button"); plus.textContent="+";
+    const upd = ()=>{ val.textContent = lvLabel(store[id], isWeapon?id:null); };
+    minus.addEventListener("click", ()=>{ store[id]=cycleLv(store[id],-1, isWeapon?id:null); if(!store[id]) delete store[id]; upd(); if(onChange) onChange(id); });
+    plus.addEventListener("click", ()=>{ store[id]=cycleLv(store[id],1, isWeapon?id:null); if(!store[id]) delete store[id]; upd(); if(onChange) onChange(id); });
+    row.innerHTML = `<span class="sbIco">${def.icon}</span><span class="sbName">${def.name}<small>${isWeapon? def.desc(store[id]==="evo"?5:(store[id]||1)) : def.desc(store[id]||1)}</small></span>`;
+    const ctl = document.createElement("span"); ctl.className="lvCtl";
+    ctl.appendChild(minus); ctl.appendChild(val); ctl.appendChild(plus);
+    row.appendChild(ctl);
+    container.appendChild(row);
+  }
+}
+function syncToggles(){
+  const g = G ? G.god : sbCfg.god, n = G ? G.noSpawn : sbCfg.noSpawn;
+  [["sbGodTgl",g,"🛡️ 無敵"],["sbGodTgl2",g,"🛡️ 無敵"],["sbNoSpawnTgl",n,"🚫 自然湧きなし"],["sbNoSpawnTgl2",n,"🚫 自然湧きなし"]].forEach(([id,on,label])=>{
+    const el=$(id); if(!el) return;
+    el.textContent = label+"："+(on?"ON":"OFF"); el.classList.toggle("on", !!on);
+  });
+}
+function toggleGod(){ if(G && G.sandbox){ G.god=!G.god; } else { sbCfg.god=!sbCfg.god; } syncToggles(); }
+function toggleNoSpawn(){ if(G && G.sandbox){ G.noSpawn=!G.noSpawn; } else { sbCfg.noSpawn=!sbCfg.noSpawn; } syncToggles(); }
+function openSandboxSetup(){
+  buildLvList($("sbWeaponList"), sbCfg.weapons, true, null);
+  buildLvList($("sbPassiveList"), sbCfg.passives, false, null);
+  syncToggles();
+  $("sandboxScreen").classList.add("on");
+}
+function startSandbox(){
+  net.role="solo"; netDisconnect(false);
+  const p = newPlayer(0,0, COLORS[myColorIdx], "あなた", true);
+  p.weapons = {};
+  for(const wid of Object.keys(sbCfg.weapons)) if(sbCfg.weapons[wid]) p.weapons[wid]=sbCfg.weapons[wid];
+  if(!Object.keys(p.weapons).length) p.weapons = { star:1 };
+  p.passives = {};
+  for(const pid of Object.keys(sbCfg.passives)) if(sbCfg.passives[pid]) p.passives[pid]=sbCfg.passives[pid];
+  if(p.passives.life) p.hp = derived(p).maxHp;
+  p.ws = {};
+  G = newGame([p]);
+  G.sandbox = true; G.god = sbCfg.god; G.noSpawn = sbCfg.noSpawn;
+  $("sandboxScreen").classList.remove("on");
+  beginPlay();
+}
+function buildEnemyChips(){
+  const box = $("sbEnemyChips"); box.innerHTML="";
+  for(const id of Object.keys(ETYPES)){
+    const b = document.createElement("button");
+    b.className = "chip" + (id===sbEnemyType?" sel":"");
+    b.textContent = ETYPES[id].name;
+    b.addEventListener("click", ()=>{ sbEnemyType=id; buildEnemyChips(); });
+    box.appendChild(b);
+  }
+  const cbox = $("sbCountChips"); cbox.innerHTML="";
+  [1,5,10,20,50].forEach(n=>{
+    const b = document.createElement("button");
+    b.className = "chip mag" + (n===sbCount?" sel":"");
+    b.textContent = n+"体";
+    b.addEventListener("click", ()=>{ sbCount=n; buildEnemyChips(); });
+    cbox.appendChild(b);
+  });
+}
+function sbSpawnPos(){
+  const p = localPlayer(); if(!p) return {x:0,y:0};
+  const a = rnd(0, Math.PI*2), r = rnd(180, 300);
+  return { x: p.x + Math.cos(a)*r, y: p.y + Math.sin(a)*r };
+}
+function sbSpawn(kind){
+  if(!G) return;
+  const p = localPlayer();
+  if(kind==="boss"){
+    const bt = pick(BOSS_TYPES);
+    const pos = sbSpawnPos();
+    const e = spawnEnemy("slime", pos.x, pos.y, { scale: bt.r/15, hpMul: 300 + G.bossIdx*260, dmgMul:2.1, spdMul:.8, boss:true, name: bt.name });
+    if(e){ e.color = bt.color; e.r = bt.r; G.boss = e; sfx("boss"); showBanner("💀 ボス「"+bt.name+"」召喚！"); }
+    return;
+  }
+  let spawned = 0;
+  for(let i=0;i<sbCount;i++){
+    const pos = sbSpawnPos();
+    const e = kind==="elite"
+      ? spawnEnemy(sbEnemyType, pos.x, pos.y, {scale:2.3, hpMul:26, dmgMul:1.6, spdMul:.92, elite:true})
+      : spawnEnemy(sbEnemyType, pos.x, pos.y);
+    if(e) spawned++;
+  }
+  showBanner("👹 "+ETYPES[sbEnemyType].name+" ×"+spawned+(kind==="elite"?"（エリート）":"")+" 出現！");
+  sfx("boss");
+}
+function openSandboxPanel(){
+  if(!G || !G.sandbox) return;
+  G.paused = "sandbox";
+  buildEnemyChips();
+  const p = localPlayer();
+  const liveStore = {};
+  for(const wid of Object.keys(WEAPONS)) liveStore[wid] = p.weapons[wid]||0;
+  buildLvList($("sbLiveWeaponList"), liveStore, true, (wid)=>{
+    const v = liveStore[wid];
+    if(!v) delete p.weapons[wid]; else p.weapons[wid]=v;
+    delete p.ws[wid];
+    refreshBuildUI();
+  });
+  // keep liveStore in sync reference for rebuilds
+  $("sbLiveWeaponList")._store = liveStore;
+  syncToggles();
+  $("sandboxPanel").classList.add("on");
+}
+function closeSandboxPanel(){
+  $("sandboxPanel").classList.remove("on");
+  if(G && G.paused==="sandbox") G.paused = null;
+  refreshBuildUI();
+}
 function beginPlay(){
   $("titleScreen").classList.remove("on");
   $("onlineScreen").classList.remove("on");
+  $("sandboxScreen").classList.remove("on");
   $("overScreen").classList.remove("on");
   $("hud").style.display="block";
+  $("sbBtn").style.display = (G && G.sandbox) ? "flex" : "none";
   bgmOn = true;
   refreshBuildUI();
-  showBanner("🏯 生き残れ！ 15:00まで耐え抜け");
+  showBanner(G && G.sandbox ? "🧪 サンドボックス開始！右上の🧪で実験できる" : "🏯 生き残れ！ 15:00まで耐え抜け");
 }
 function gameOver(){
   if(G.over) return;
   G.over = true; G.running=false; bgmOn=false;
   const t = G.time, lv = G.level, k = G.kills;
   const nr = { time:false, lv:false, kill:false, clear:false };
-  if(t > records.time){ records.time = Math.floor(t); nr.time=true; }
-  if(lv > records.level){ records.level = lv; nr.lv=true; }
-  if(k > records.kills){ records.kills = k; nr.kill=true; }
-  if(G.cleared){ records.clears++; nr.clear=true; }
-  saveRecords(); renderRecords();
+  if(!G.sandbox){
+    if(t > records.time){ records.time = Math.floor(t); nr.time=true; }
+    if(lv > records.level){ records.level = lv; nr.lv=true; }
+    if(k > records.kills){ records.kills = k; nr.kill=true; }
+    if(G.cleared){ records.clears++; nr.clear=true; }
+    saveRecords(); renderRecords();
+  }
   $("ovTime").textContent = fmtTime(t);
   $("ovLv").textContent = lv;
   $("ovKill").textContent = k;
@@ -1325,8 +1663,9 @@ function toTitle(){
   if(G){ G.running=false; }
   G=null; lvSession=null; bgmOn=false;
   netDisconnect(true);
-  ["overScreen","pauseScreen","levelScreen","onlineScreen","howtoScreen"].forEach(id=>$(id).classList.remove("on"));
+  ["overScreen","pauseScreen","levelScreen","onlineScreen","howtoScreen","sandboxScreen","sandboxPanel"].forEach(id=>$(id).classList.remove("on"));
   $("hud").style.display="none";
+  $("sbBtn").style.display="none";
   $("titleScreen").classList.add("on");
   renderRecords();
 }
@@ -1560,6 +1899,13 @@ function drawEnemy(e, x, y){
 }
 function drawPlayerWeapons(p, camX, camY){
   const d = derived(p);
+  if(p.weapons.aura){
+    const stA = weaponStats(p, "aura");
+    const rA = (stA.radius || stA.size) * d.areaMul;
+    const ax = p.rx - camX, ay = p.ry - camY;
+    ctx.fillStyle = "rgba(255,243,160,.10)"; ctx.beginPath(); ctx.arc(ax, ay, rA, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,243,160,.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, rA + Math.sin(G.time*4)*3, 0, 7); ctx.stroke();
+  }
   for(const wid of ["orb","blade"]){
     const lv = p.weapons[wid]; if(!lv) continue;
     const st = weaponStats(p, wid);
@@ -1795,6 +2141,25 @@ function buildSwatches(){
   });
 }
 $("soloBtn").addEventListener("click", ()=>{ audioInit(); sfx("level"); startSolo(); });
+$("sandboxBtn").addEventListener("click", ()=>{ audioInit(); openSandboxSetup(); });
+$("sbBackBtn").addEventListener("click", ()=>{ $("sandboxScreen").classList.remove("on"); });
+$("sbStartBtn").addEventListener("click", ()=>{ audioInit(); sfx("level"); startSandbox(); });
+$("sbGodTgl").addEventListener("click", toggleGod);
+$("sbNoSpawnTgl").addEventListener("click", toggleNoSpawn);
+$("sbGodTgl2").addEventListener("click", toggleGod);
+$("sbNoSpawnTgl2").addEventListener("click", toggleNoSpawn);
+$("sbBtn").addEventListener("click", openSandboxPanel);
+$("sbCloseBtn").addEventListener("click", closeSandboxPanel);
+$("sbQuitBtn").addEventListener("click", ()=>{ closeSandboxPanel(); toTitle(); });
+$("sbSpawnBtn").addEventListener("click", ()=>sbSpawn("normal"));
+$("sbSpawnEliteBtn").addEventListener("click", ()=>sbSpawn("elite"));
+$("sbSpawnBossBtn").addEventListener("click", ()=>sbSpawn("boss"));
+$("sbClearBtn").addEventListener("click", ()=>{ if(G){ G.enemies.forEach(e=>{ if(G.boss===e) G.boss=null; }); G.enemies=[]; showBanner("🧹 敵を全消しした"); } });
+$("sbKillAllBtn").addEventListener("click", ()=>{ if(G){ const p=localPlayer(); G.enemies.slice().forEach(e=>{ if(!e.dead) killEnemy(e, p); }); showBanner("💥 敵を全滅させた！"); } });
+$("sbLvUpBtn").addEventListener("click", ()=>{ if(G){ addXp(G.xpNext); showBanner("⬆️ レベルアップ素材を注入！"); } });
+$("sbHealBtn").addEventListener("click", ()=>{ const p=localPlayer(); if(p){ p.hp=derived(p).maxHp; p.down=false; p.alive=true; sfx("meat"); } });
+$("sbChestBtn").addEventListener("click", ()=>{ const p=localPlayer(); if(p&&G){ G.chests.push({id:uidSeq++, x:p.x+rnd(-60,60), y:p.y+rnd(-60,60), rx:p.x, ry:p.y}); } });
+$("sbTimeBtn").addEventListener("click", ()=>{ if(G){ G.time+=60; showBanner("⏩ 時間 +60秒（現在 "+fmtTime(G.time)+"）"); } });
 $("howtoBtn").addEventListener("click", ()=>{ $("howtoScreen").classList.add("on"); });
 $("howtoBack").addEventListener("click", ()=>{ $("howtoScreen").classList.remove("on"); });
 $("onlineBtn").addEventListener("click", ()=>{ audioInit(); $("onlineScreen").classList.add("on"); });
@@ -2089,7 +2454,7 @@ function guestGameOver(d){
 window.SOE = {
   get G(){ return G; }, get net(){ return net; },
   WEAPONS, PASSIVES, EVOS, ETYPES,
-  startSolo, stepGame, genChoices, applyChoice, evoAvailable, openChest,
+  startSolo, startSandbox, openSandboxPanel, sbSpawn, stepGame, genChoices, applyChoice, evoAvailable, openChest,
   spawnEnemy, derived, xpNeed, saveRecords,
   pickChoice, gameOver, get lvSession(){ return lvSession; },
   get records(){ return records; },
